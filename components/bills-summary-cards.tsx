@@ -27,21 +27,21 @@ export function BillsSummaryCards({
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0 pb-2">
           <div className="flex items-center gap-2">
             <Layers className="h-5 w-5 text-primary" aria-hidden />
-            <CardTitle className="text-base font-semibold">Ukupna uplata (struja + voda + grejanje)</CardTitle>
+            <CardTitle className="text-base font-semibold">Ukupno sa računa (automatski)</CardTitle>
           </div>
           <button
             type="button"
             onClick={onEdit}
             className="text-sm font-medium text-primary hover:underline"
           >
-            Unesi / izmeni
+            Unesi stavke
           </button>
         </CardHeader>
         <CardContent>
           <p className="text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">{formatRsd(total)}</p>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-            Ovo je iznos koji delite po spratovima. Možete uneti samo ovu sumu — stavke ispod se mogu automatski
-            uskladiti ili podeliti ravnomerno.
+            Zbir je uvek <strong>struja + voda + grejanje</strong> iz polja koja popunjavate. Taj iznos se deli po
+            spratovima.
           </p>
         </CardContent>
       </Card>
@@ -55,7 +55,7 @@ export function BillsSummaryCards({
             </CardHeader>
             <CardContent>
               <p className="text-xl font-semibold tracking-tight tabular-nums">{formatRsd(bills[key])}</p>
-              <p className="text-xs text-muted-foreground">Deo ukupne uplate</p>
+              <p className="text-xs text-muted-foreground">Sa računa</p>
             </CardContent>
           </Card>
         ))}

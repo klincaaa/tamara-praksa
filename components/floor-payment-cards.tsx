@@ -60,10 +60,10 @@ export function FloorPaymentCards({
               <p className="text-xs text-muted-foreground">
                 {grandTotal > 0 ? (
                   <>
-                    Oko <span className="font-medium text-foreground">{share.toFixed(1)}%</span> od ukupne uplate
+                    Oko <span className="font-medium text-foreground">{share.toFixed(1)}%</span> od zbira sa računa
                   </>
                 ) : (
-                  "Unesite ukupnu uplatu da biste videli udeo."
+                  "Unesite stavke sa računa da biste videli udeo."
                 )}
               </p>
             </CardContent>

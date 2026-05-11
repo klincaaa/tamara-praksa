@@ -13,9 +13,8 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
 import { formatRsd } from "@/lib/format";
-import { normalizeBillsToTotal, sumBills } from "@/lib/normalize-bills";
+import { sumBills } from "@/lib/normalize-bills";
 import type { MonthlyBills } from "@/types/laboratory";
 
 function parseAmount(raw: string): number {
@@ -34,24 +33,20 @@ export function BillsFormDialog({
   bills: MonthlyBills;
   onSave: (next: MonthlyBills) => void;
 }) {
-  const initialTotal = sumBills(bills);
-  const [totalDue, setTotalDue] = React.useState(() => String(initialTotal));
   const [electricity, setElectricity] = React.useState(() => String(bills.electricity));
   const [water, setWater] = React.useState(() => String(bills.water));
   const [heating, setHeating] = React.useState(() => String(bills.heating));
 
-  const draftParts: MonthlyBills = {
+  const draft: MonthlyBills = {
     electricity: parseAmount(electricity),
     water: parseAmount(water),
     heating: parseAmount(heating),
   };
-  const draftTotal = parseAmount(totalDue);
-  const lineSum = sumBills(draftParts);
-  const preview = normalizeBillsToTotal(draftTotal, draftParts);
+  const lineSum = sumBills(draft);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    onSave(normalizeBillsToTotal(draftTotal, draftParts));
+    onSave(draft);
     onOpenChange(false);
   }
 
@@ -60,48 +55,16 @@ export function BillsFormDialog({
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
-            <DialogTitle>Ukupna uplata zgrade</DialogTitle>
+            <DialogTitle>Stavke sa računa</DialogTitle>
             <DialogDescription>
-              Unesite <strong>punu sumu</strong> koju plaćate zajedno (struja + voda + grejanje). Ta suma se
-              automatski deli na laboratorije po spratovima. Stavke ispod su opcione — ako se razlikuju od zbira,
-              biće <strong>proporcionalno skalirane</strong> da odgovaraju ukupnoj uplati.
+              Unesite iznose tačno kako stoje na računu (struja, voda, grejanje). <strong>Ukupno</strong> se samo
+              sabira — ne unosite ga posebno. Taj zbir se deli na spratove prema kvadraturi i broju radnika.
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
-            <div className="grid gap-2">
-              <Label htmlFor="bill-total" className="text-base">
-                Ukupna uplata — za sva tri (RSD)
-              </Label>
-              <Input
-                id="bill-total"
-                inputMode="decimal"
-                className="text-lg font-semibold"
-                value={totalDue}
-                onChange={(e) => setTotalDue(e.target.value)}
-                placeholder="npr. 265000"
-                autoComplete="off"
-              />
-              <p className="text-xs text-muted-foreground">
-                Ovo je iznos koji se raspodeljuje na spratove (prema m² i broju radnika).
-              </p>
-            </div>
-
-            <Separator />
-
-            <div className="space-y-2">
-              <p className="text-sm font-medium">Stavke sa računa (opciono)</p>
-              <p className="text-xs text-muted-foreground">
-                Ako na računu imate pojedinačne iznose, unesite ih radi pregleda. Zbir stavki:{" "}
-                <span className="font-medium text-foreground">{formatRsd(lineSum)}</span>
-                {draftTotal > 0 && lineSum > 0 && Math.abs(lineSum - draftTotal) > 0.01 ? (
-                  <span> — biće skalirano na {formatRsd(draftTotal)}.</span>
-                ) : null}
-              </p>
-            </div>
-
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="grid gap-2">
-                <Label htmlFor="bill-electricity">Struja</Label>
+                <Label htmlFor="bill-electricity">Struja (RSD)</Label>
                 <Input
                   id="bill-electricity"
                   inputMode="decimal"
@@ -111,7 +74,7 @@ export function BillsFormDialog({
                 />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="bill-water">Voda</Label>
+                <Label htmlFor="bill-water">Voda (RSD)</Label>
                 <Input
                   id="bill-water"
                   inputMode="decimal"
@@ -121,7 +84,7 @@ export function BillsFormDialog({
                 />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="bill-heating">Grejanje</Label>
+                <Label htmlFor="bill-heating">Grejanje (RSD)</Label>
                 <Input
                   id="bill-heating"
                   inputMode="decimal"
@@ -132,16 +95,10 @@ export function BillsFormDialog({
               </div>
             </div>
 
-            <div className="rounded-lg border bg-muted/50 p-3 text-sm">
-              <p className="font-medium text-foreground">Pregled posle skaliranja</p>
-              <ul className="mt-2 grid gap-1 text-xs text-muted-foreground sm:grid-cols-3">
-                <li>Struja: {formatRsd(preview.electricity)}</li>
-                <li>Voda: {formatRsd(preview.water)}</li>
-                <li>Grejanje: {formatRsd(preview.heating)}</li>
-              </ul>
-              <p className="mt-2 text-xs font-medium text-foreground">
-                Zbir: {formatRsd(sumBills(preview))} {Math.abs(sumBills(preview) - draftTotal) < 0.02 ? "✓" : ""}
-              </p>
+            <div className="rounded-lg border bg-muted/50 p-4">
+              <p className="text-sm text-muted-foreground">Ukupno (automatski)</p>
+              <p className="text-2xl font-bold tabular-nums tracking-tight">{formatRsd(lineSum)}</p>
+              <p className="mt-1 text-xs text-muted-foreground">Struja + voda + grejanje — ovaj zbir ide u obračun.</p>
             </div>
           </div>
           <DialogFooter>

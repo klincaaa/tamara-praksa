@@ -115,15 +115,15 @@ export function LabCostDashboard() {
             <div>
               <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Obračun troškova laboratorija</h1>
               <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-                Unesite <strong>punu uplatu</strong> za struju, vodu i grejanje zajedno — aplikacija računa koliko
-                pripada svakom <strong>spratu</strong> (laboratoriji). Raspodela: polovina prema kvadraturi,
-                polovina prema broju radnika.
+                Unesite <strong>stavke sa računa</strong> (struja, voda, grejanje) — ukupan iznos se samo sabira.
+                Aplikacija računa koliko pripada svakom <strong>spratu</strong> (laboratoriji). Raspodela: polovina
+                prema kvadraturi, polovina prema broju radnika.
               </p>
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="outline" onClick={openBillsDialog}>
-              Ukupna uplata
+              Stavke sa računa
             </Button>
             <Button type="button" onClick={openCreateLab} disabled={!canAddLab}>
               <Plus className="h-4 w-4" />
@@ -140,7 +140,7 @@ export function LabCostDashboard() {
           <CardHeader>
             <CardTitle>Uplata po spratovima</CardTitle>
             <CardDescription>
-              Zbir po spratovima jednak je ukupnoj uplati (uz moguće sitno odstupanje od zaokruživanja na dve
+              Zbir po spratovima jednak je zbiru sa računa (uz moguće sitno odstupanje od zaokruživanja na dve
               decimale).
             </CardDescription>
           </CardHeader>
@@ -154,7 +154,7 @@ export function LabCostDashboard() {
             <div>
               <CardTitle>Laboratorije i detalji</CardTitle>
               <CardDescription>
-                Jedna laboratorija po spratu. Izmena podataka ili uplate odmah menja obračun.
+                Jedna laboratorija po spratu. Izmena podataka ili stavki sa računa odmah menja obračun.
               </CardDescription>
             </div>
             {!canAddLab ? (
@@ -183,7 +183,7 @@ export function LabCostDashboard() {
               <div className="rounded-lg border bg-primary/10 p-4">
                 <p className="text-xs font-medium text-muted-foreground">Ukupno dodeljeno</p>
                 <p className="mt-1 text-lg font-semibold tabular-nums">{formatRsd(roundMoney(allocatedTotals.all))}</p>
-                <p className="mt-1 text-xs text-muted-foreground">Ukupni računi: {formatRsd(billsTotal)}</p>
+                <p className="mt-1 text-xs text-muted-foreground">Zbir sa računa: {formatRsd(billsTotal)}</p>
               </div>
             </div>
           </CardContent>
